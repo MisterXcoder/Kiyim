@@ -408,11 +408,32 @@ export default {
     }
 
     if (url.pathname === "/health" && request.method === "GET") {
-      return Response.json({
+      const health = {
         ok:true,
         orderEndpoint: !!(env.BOT_TOKEN && env.OWNER_ID && env.ORDERS),
         webhookEndpoint: !!(env.BOT_TOKEN && env.OWNER_ID && env.WEBHOOK_SECRET && env.ORDERS)
-      });
+      };
+
+      // Safe live checks: expose bot identity and webhook state, never credentials.
+      try {
+        const [bot, hook] = await Promise.all([
+          telegram(env.BOT_TOKEN, "getMe", {}, true),
+          telegram(env.BOT_TOKEN, "getWebhookInfo", {}, true)
+        ]);
+        health.telegram = {
+          ok:true,
+          botId:bot.id,
+          botUsername:bot.username || null,
+          webhookUrlMatches:hook.url === url.origin + "/telegram-webhook",
+          webhookUrl:hook.url || null,
+          pendingUpdates:hook.pending_update_count || 0,
+          lastWebhookError:hook.last_error_message || null
+        };
+      } catch (_) {
+        health.telegram = { ok:false };
+      }
+
+      return Response.json(health);
     }
 
     const allowed = env.ALLOWED_ORIGIN || "";
