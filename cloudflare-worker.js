@@ -44,7 +44,7 @@ async function verifyTelegram(initData, token) {
     .map(([k, v]) => k + "=" + v)
     .join("\n");
 
-  const secret = await sign(new TextEncoder().encode("WebAppData"), token);
+  const secret = await sign(new TextEncoder().encode(token), "WebAppData");
   const calculated = [...await sign(secret, check)]
     .map(b => b.toString(16).padStart(2, "0")).join("");
 
