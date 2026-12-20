@@ -1,0 +1,11 @@
+name = "kiyim-orders"
+main = "cloudflare-worker.js"
+compatibility_date = "2026-12-21"
+
+[[kv_namespaces]]
+binding = "ORDERS"
+id = "7353f00084a44a269b52ed4124f8550a"
+
+[vars]
+ALLOWED_ORIGIN = "https://misterxcoder.github.io"
+PRODUCTS_FALLBACK_URL = "https://misterxcoder.github.io/Kiyim/products.csv"
