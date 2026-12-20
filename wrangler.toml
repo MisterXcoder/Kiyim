@@ -8,4 +8,5 @@ id = "7353f00084a44a269b52ed4124f8550a"
 
 [vars]
 ALLOWED_ORIGIN = "https://misterxcoder.github.io"
+OWNER_ID = "8694015545"
 PRODUCTS_FALLBACK_URL = "https://misterxcoder.github.io/Kiyim/products.csv"
