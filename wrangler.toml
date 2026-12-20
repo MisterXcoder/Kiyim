@@ -9,4 +9,5 @@ id = "7353f00084a44a269b52ed4124f8550a"
 [vars]
 ALLOWED_ORIGIN = "https://misterxcoder.github.io"
 OWNER_ID = "8694015545"
+PRODUCTS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSveaQdimSz6so5XbGUvnhGi-h3TZzbFvuDuJVt1-5TvQhQ3sSFujwtWwpkKStVb_iJkkYE92oA-8Pq/pub?gid=739882358&single=true&output=csv"
 PRODUCTS_FALLBACK_URL = "https://misterxcoder.github.io/Kiyim/products.csv"
