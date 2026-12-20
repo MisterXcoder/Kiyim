@@ -7,7 +7,7 @@ window.KIYIM = {
   tagline: "O‘zbek naqshlari, zamonaviy kesim.",
 
   // Cloudflare Worker URL. Deploy qilingandan keyin shu yerga kiriting.
-  orderUrl: "",
+  orderUrl: "https://kiyim-orders.bobojonovziyodulla.workers.dev/",
 
   // Mijozlarga ko‘rsatiladigan to‘lov kartasi:
   cardNumber: "9860260111206280",
