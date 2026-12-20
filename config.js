@@ -7,7 +7,7 @@ window.KIYIM = {
   tagline: "O‘zbek naqshlari, zamonaviy kesim.",
 
   /* Buyurtmalar keladigan Telegram username, @ belgisiz. Masalan: "kiyim_uz" */
-  telegramUsername: "@bobojonovzs",
+  telegramUsername: "bobojonovzs",
 
   sizes: ["S", "M", "L", "XL"],
 
