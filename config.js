@@ -16,7 +16,7 @@ window.KIYIM = {
   sizes: ["S", "M", "L", "XL"],
 
   // Published Google Sheets CSV — katalog Mini App va Worker tomonidan ishlatiladi.
-  sheetUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSveaQdimSz6so5XbGUvnhGi-h3TZzbFvuDuJVt1-5TvQhQ3sSFujwtWwpkKStVb_iJkkYE92oA-8Pq/pub?gid=739882358&single=true&output=csv",
+  sheetUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSveaQdimSz6so5XbGUvnhGi-h3TZzbFvuDuJVt1-5TvVb_iJkkYE92oA-8Pq/pub?gid=739882358&single=true&output=csv",
 
   // Jadval ishlamasa ko‘rsatiladigan zaxira katalog:
   products: [
