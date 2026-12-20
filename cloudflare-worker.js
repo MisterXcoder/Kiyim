@@ -91,8 +91,7 @@ function parseCSV(text) {
     .filter(o => o.name && Number.isSafeInteger(o.price) && o.price > 0);
 }
 
-async function getCatalog(url) {
-  if (!url) throw new Error("catalog_not_configured");
+async function catalogFromUrl(url) {
   const response = await fetch(url, {
     headers: { "Accept":"text/csv" },
     cf: { cacheTtl:60, cacheEverything:true }
@@ -101,6 +100,19 @@ async function getCatalog(url) {
   const rows = parseCSV(await response.text());
   if (!rows.length) throw new Error("catalog_empty");
   return new Map(rows.map(p => [p.name.toLocaleLowerCase("uz"), p]));
+}
+
+async function getCatalog(primaryUrl, fallbackUrl) {
+  let primaryError = null;
+  if (primaryUrl) {
+    try { return await catalogFromUrl(primaryUrl); }
+    catch (error) { primaryError = error; }
+  }
+  if (fallbackUrl && fallbackUrl !== primaryUrl) {
+    try { return await catalogFromUrl(fallbackUrl); }
+    catch (_) {}
+  }
+  throw primaryError || new Error("catalog_not_configured");
 }
 
 async function telegram(token, method, body, json=false) {
@@ -231,7 +243,7 @@ async function createOrder(request, env, cors) {
     headers: { ...cors, "Content-Type":"application/json; charset=utf-8" }
   });
 
-  if (!env.BOT_TOKEN || !env.OWNER_ID || !env.PRODUCTS_CSV_URL || !env.ORDERS) {
+  if (!env.BOT_TOKEN || !env.OWNER_ID || !env.ORDERS) {
     return json({ ok:false, error:"worker_not_configured" }, 500);
   }
 
@@ -259,7 +271,7 @@ async function createOrder(request, env, cors) {
     }
 
     // Trust the published catalogue, not browser-supplied prices.
-    const catalog = await getCatalog(env.PRODUCTS_CSV_URL);
+    const catalog = await getCatalog(\n      env.PRODUCTS_CSV_URL,\n      env.PRODUCTS_FALLBACK_URL || "https://misterxcoder.github.io/Kiyim/products.csv"\n    );
     const items = [];
     for (const raw of order.items) {
       const name = clean(raw?.name, 100);
@@ -369,7 +381,7 @@ export default {
     if (url.pathname === "/health" && request.method === "GET") {
       return Response.json({
         ok:true,
-        orderEndpoint: !!(env.BOT_TOKEN && env.OWNER_ID && env.PRODUCTS_CSV_URL && env.ORDERS),
+        orderEndpoint: !!(env.BOT_TOKEN && env.OWNER_ID && env.ORDERS),
         webhookEndpoint: !!(env.BOT_TOKEN && env.OWNER_ID && env.WEBHOOK_SECRET && env.ORDERS)
       });
     }
