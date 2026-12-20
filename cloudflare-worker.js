@@ -40,11 +40,11 @@ async function verifyTelegram(initData, token) {
 
   p.delete("hash");
   const check = [...p.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
     .map(([k, v]) => k + "=" + v)
     .join("\n");
 
-  const secret = await sign(new TextEncoder().encode(token), "WebAppData");
+  const secret = await sign(new TextEncoder().encode("WebAppData"), token);
   const calculated = [...await sign(secret, check)]
     .map(b => b.toString(16).padStart(2, "0")).join("");
 
