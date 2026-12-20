@@ -145,7 +145,12 @@ async function telegram(token, method, body, json=false) {
     body: json ? JSON.stringify(body) : body
   });
   const data = await response.json().catch(() => null);
-  if (!response.ok || !data?.ok) throw new Error("telegram_" + method + "_failed");
+  if (!response.ok || !data?.ok) {
+    const error = new Error("telegram_" + method + "_failed");
+    error.httpStatus = response.status;
+    error.telegramErrorCode = Number.isInteger(data?.error_code) ? data.error_code : null;
+    throw error;
+  }
   return data.result;
 }
 
@@ -416,10 +421,8 @@ export default {
 
       // Safe live checks: expose bot identity and webhook state, never credentials.
       try {
-        const [bot, hook] = await Promise.all([
-          telegram(env.BOT_TOKEN, "getMe", {}, true),
-          telegram(env.BOT_TOKEN, "getWebhookInfo", {}, true)
-        ]);
+        const bot = await telegram(env.BOT_TOKEN, "getMe", {}, true);
+        const hook = await telegram(env.BOT_TOKEN, "getWebhookInfo", {}, true);
         health.telegram = {
           ok:true,
           botId:bot.id,
@@ -429,8 +432,17 @@ export default {
           pendingUpdates:hook.pending_update_count || 0,
           lastWebhookError:hook.last_error_message || null
         };
-      } catch (_) {
-        health.telegram = { ok:false };
+      } catch (error) {
+        const code = error?.telegramErrorCode || null;
+        health.telegram = {
+          ok:false,
+          stage:error?.message === "telegram_getMe_failed" ? "getMe" : "getWebhookInfo",
+          reason:code === 401 ? "bot_token_rejected" :
+            code === 404 ? "bot_token_or_api_path_invalid" :
+            error?.httpStatus ? "telegram_api_http_error" : "telegram_api_unreachable",
+          httpStatus:error?.httpStatus || null,
+          telegramErrorCode:code
+        };
       }
 
       return Response.json(health);
