@@ -15,7 +15,7 @@ Ishchi branch: `feature/miniapp-checkout`. PR #1: https://github.com/MisterXcode
    - `WEBHOOK_SECRET` — **Secret**, tasodifiy 32+ belgili maxfiy satr (A-Z, a-z, 0-9, _ va -).
    - `OWNER_ID` — **Text**, adminning raqamli Telegram ID'si.
    - `ALLOWED_ORIGIN` — **Text**: `https://misterxcoder.github.io`
-   - `PRODUCTS_CSV_URL` — **Text**, quyidagi Google Sheets CSV URL.
+   - `PRODUCTS_CSV_URL` — **Text**, Google Sheets published CSV URL (asosiy katalog; jadval ishlamasa GitHub Pages CSV zaxira bo‘ladi).\n   - `PRODUCTS_FALLBACK_URL` — ixtiyoriy **Text**; bo‘sh qoldirilsa `https://misterxcoder.github.io/Kiyim/products.csv` ishlatiladi.
 5. Deploy qiling. Worker URL misol: `https://kiyim-api.<account>.workers.dev`.
 
 ## 2. Frontend config.js
@@ -28,7 +28,7 @@ Karta raqami va karta egasi Mini App mijozlariga ko‘rsatiladi; ularni tekshiri
 
 ## 3. Google Sheets katalogi
 Worker narxni brauzerdan qabul qilmaydi — published CSV jadvalidan tekshiradi.
-`PRODUCTS_CSV_URL` va `config.js` dagi `sheetUrl` aynan bir xil bo‘lsin.
+`PRODUCTS_CSV_URL` va `config.js` dagi `sheetUrl` aynan bir xil bo‘lsin. Google Sheets vaqtincha ochilmasa, Worker avtomatik ravishda `products.csv` GitHub Pages faylidan narxlarni tekshiradi.
 CSV ustunlari kamida:
 `name,price`
 Ixtiyoriy: `shape,pattern,color,image,active`.
