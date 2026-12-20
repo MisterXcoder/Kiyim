@@ -1,32 +1,30 @@
-/* ============================================================
-   KIYIM SOZLAMALARI. Bu faylni kam o‘zgartirasiz.
-   Mahsulotlar endi Google Sheets jadvalidan olinadi.
-   ============================================================ */
+/* KIYIM MINI APP — PUBLIC FRONTEND CONFIG
+ * Bot tokenini bu faylga HECH QACHON yozmang.
+ * Karta raqami Mini App foydalanuvchisiga ko‘rinadi — bu ataylab.
+ */
 window.KIYIM = {
   shopName: "Kiyim",
   tagline: "O‘zbek naqshlari, zamonaviy kesim.",
 
-  /* Buyurtmalar keladigan Telegram username, @ belgisiz. Masalan: "kiyim_uz" */
-  telegramUsername: "bobojonovzs",
-
-  /* Buyurtma qabul qiluvchi Worker havolasi (qo‘llanmaga qarang).
-     To‘ldirilsa, buyurtma Telegram ochilmasdan to‘g‘ridan-to‘g‘ri sizga keladi. */
+  // Cloudflare Worker URL. Deploy qilingandan keyin shu yerga kiriting.
   orderUrl: "",
 
-  /* To‘lov kartasi (faqat raqam va egasining ismi!). Bo‘sh qoldirsangiz, to‘lov bo‘limi chiqmaydi. */
+  // Mijozlarga ko‘rsatiladigan to‘lov kartasi:
   cardNumber: "9860260111206280",
   cardOwner: "Bobojonov Ziyodulla",
 
   sizes: ["S", "M", "L", "XL"],
 
-  /* Google Sheets'dan olingan CSV havolasi (qo‘llanmaga qarang).
-     Bo‘sh qoldirsangiz, pastdagi zaxira mahsulotlar chiqadi. */
+  // Published Google Sheets CSV — katalog Mini App va Worker tomonidan ishlatiladi.
   sheetUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSveaQdimSz6so5XbGUvnhGi-h3TZzbFvuDuJVt1-5TvQhQ3sSFujwtWwpkKStVb_iJkkYE92oA-8Pq/pub?gid=739882358&single=true&output=csv",
 
-  /* Zaxira mahsulotlar (jadval ulanmagan yoki internet yo‘q bo‘lganda) */
+  // Jadval ishlamasa ko‘rsatiladigan zaxira katalog:
   products: [
-    { name: "Oversize futbolka", price: 120000, shape: "top",    pattern: "ik", color: "#12255A", image: "" },
-    { name: "Klassik ko‘ylak",   price: 210000, shape: "top",    pattern: "ad", color: "#1B8F94", image: "" },
-    { name: "Bomber kurtka",     price: 480000, shape: "top",    pattern: "su", color: "#B3262E", image: "" }
+    { name: "Oversize futbolka", price: 120000, shape: "top", color: "#142653" },
+    { name: "Klassik ko‘ylak", price: 210000, shape: "top", color: "#238d89" },
+    { name: "Bomber kurtka", price: 480000, shape: "top", color: "#b52e3a" },
+    { name: "Keng shim", price: 260000, shape: "bottom", color: "#e9ad45" },
+    { name: "Jins shim", price: 290000, shape: "bottom", color: "#142653" },
+    { name: "Yozgi ko‘ylak", price: 340000, shape: "dress", color: "#b52e3a" }
   ]
 };
