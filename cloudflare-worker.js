@@ -31,12 +31,25 @@ async function sign(key, data) {
 }
 
 async function verifyTelegram(initData, token) {
-  if (!initData || !token) return null;
+  if (typeof initData !== "string" || !initData.trim()) {
+    return { user:null, reason:"missing_init_data" };
+  }
+  if (!token) return { user:null, reason:"bot_token_missing" };
+
   const p = new URLSearchParams(initData);
   const received = p.get("hash");
-  const authDate = Number(p.get("auth_date"));
+  if (!received || !/^[a-f0-9]{64}$/i.test(received)) {
+    return { user:null, reason:"hash_missing_or_invalid" };
+  }
+
+  const authDateRaw = p.get("auth_date");
+  const authDate = Number(authDateRaw);
   const now = Math.floor(Date.now() / 1000);
-  if (!received || !Number.isFinite(authDate) || authDate > now + 30 || now - authDate > 600) return null;
+  if (!authDateRaw || !Number.isSafeInteger(authDate)) {
+    return { user:null, reason:"auth_date_missing_or_invalid" };
+  }
+  if (authDate > now + 30) return { user:null, reason:"auth_date_in_future" };
+  if (now - authDate > 600) return { user:null, reason:"auth_data_expired" };
 
   p.delete("hash");
   const check = [...p.entries()]
@@ -44,16 +57,26 @@ async function verifyTelegram(initData, token) {
     .map(([k, v]) => k + "=" + v)
     .join("\n");
 
+  // Telegram official HMAC flow: HMAC(key="WebAppData", message=bot_token),
+  // then HMAC(key=derived_secret, message=data_check_string).
   const secret = await sign(new TextEncoder().encode("WebAppData"), token);
   const calculated = [...await sign(secret, check)]
     .map(b => b.toString(16).padStart(2, "0")).join("");
 
-  if (calculated.length !== received.length) return null;
+  if (calculated.length !== received.length) {
+    return { user:null, reason:"hash_mismatch" };
+  }
   let mismatch = 0;
-  for (let i = 0; i < calculated.length; i++) mismatch |= calculated.charCodeAt(i) ^ received.charCodeAt(i);
-  if (mismatch) return null;
+  for (let i = 0; i < calculated.length; i++) {
+    mismatch |= calculated.charCodeAt(i) ^ received.charCodeAt(i);
+  }
+  if (mismatch) return { user:null, reason:"hash_mismatch" };
 
-  try { return JSON.parse(p.get("user") || "null"); } catch { return null; }
+  let user;
+  try { user = JSON.parse(p.get("user") || "null"); }
+  catch { return { user:null, reason:"user_data_invalid" }; }
+  if (!user?.id) return { user:null, reason:"user_data_missing" };
+  return { user, reason:null };
 }
 
 function parseCSV(text) {
@@ -249,8 +272,11 @@ async function createOrder(request, env, cors) {
 
   try {
     const form = await request.formData();
-    const user = await verifyTelegram(form.get("initData"), env.BOT_TOKEN);
-    if (!user?.id) return json({ ok:false, error:"telegram_auth_failed" }, 401);
+    const auth = await verifyTelegram(form.get("initData"), env.BOT_TOKEN);
+    if (!auth.user?.id) {
+      return json({ ok:false, error:"telegram_auth_failed", reason:auth.reason }, 401);
+    }
+    const user = auth.user;
 
     const receipt = form.get("receipt");
     if (!(receipt instanceof File) || receipt.size === 0) return json({ ok:false, error:"receipt_required" }, 400);
