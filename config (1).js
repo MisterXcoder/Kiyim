@@ -7,21 +7,21 @@ window.KIYIM = {
   tagline: "O‘zbek naqshlari, zamonaviy kesim.",
 
   /* Buyurtmalar keladigan Telegram username, @ belgisiz. Masalan: "kiyim_uz" */
-  telegramUsername: "",
+  telegramUsername: "bobojonovzs",
 
   /* Buyurtma qabul qiluvchi Worker havolasi (qo‘llanmaga qarang).
      To‘ldirilsa, buyurtma Telegram ochilmasdan to‘g‘ridan-to‘g‘ri sizga keladi. */
   orderUrl: "",
 
   /* To‘lov kartasi (faqat raqam va egasining ismi!). Bo‘sh qoldirsangiz, to‘lov bo‘limi chiqmaydi. */
-  cardNumber: "",
-  cardOwner: "",
+  cardNumber: "9860260111206280",
+  cardOwner: "Bobojonov Ziyodulla",
 
   sizes: ["S", "M", "L", "XL"],
 
   /* Google Sheets'dan olingan CSV havolasi (qo‘llanmaga qarang).
      Bo‘sh qoldirsangiz, pastdagi zaxira mahsulotlar chiqadi. */
-  sheetUrl: "",
+  sheetUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSveaQdimSz6so5XbGUvnhGi-h3TZzbFvuDuJVt1-5TvQhQ3sSFujwtWwpkKStVb_iJkkYE92oA-8Pq/pub?gid=739882358&single=true&output=csv",
 
   /* Zaxira mahsulotlar (jadval ulanmagan yoki internet yo‘q bo‘lganda) */
   products: [
