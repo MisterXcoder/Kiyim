@@ -272,7 +272,9 @@ async function createOrder(request, env, cors) {
 
     // Trust the published catalogue, not browser-supplied prices.
     const catalog = await getCatalog(
-      env.PRODUCTS_CSV_URL,\n      env.PRODUCTS_FALLBACK_URL || "https://misterxcoder.github.io/Kiyim/products.csv"\n    );
+      env.PRODUCTS_CSV_URL,
+      env.PRODUCTS_FALLBACK_URL || "https://misterxcoder.github.io/Kiyim/products.csv"
+    );
     const items = [];
     for (const raw of order.items) {
       const name = clean(raw?.name, 100);
