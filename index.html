@@ -96,7 +96,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const state={products:[],cart:[],category:"all",search:""};
 applyLanguage();
 $("languageSwitch").addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(!b)return;currentLang=["uz","ru","en"].includes(b.dataset.lang)?b.dataset.lang:"uz";try{localStorage.setItem("kiyim-language",currentLang);}catch(_){}applyLanguage();renderProducts();renderCart();if(profileCache)renderProfile(profileCache);});
-function setupSocialLinks(){const ig=C.instagramUrl||"",tgUrl=C.socialTelegramUrl||"";if(ig)$("instagramLink").href=ig;else{$("instagramLink").removeAttribute("href");$("instagramLink").setAttribute("aria-disabled","true");}if(tgUrl)$("telegramLink").href=tgUrl;else{$("telegramLink").removeAttribute("href");$("telegramLink").setAttribute("aria-disabled","true");}}
+function setupSocialLinks(){const ig="https://www.instagram.com/kiyimbybzs/",tgUrl="https://t.me/kiyim_support";$("instagramLink").href=ig;$("telegramLink").href=tgUrl;}
 setupSocialLinks();
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor("#142653");tg.setBackgroundColor("#f6f3ed");if(tg.disableVerticalSwipes)tg.disableVerticalSwipes();}catch(e){}}
 if(C.shopName){document.title=C.shopName+" — Milliy ruh, zamonaviy uslub";document.querySelector(".brand").innerHTML=esc(C.shopName.toUpperCase())+"<span>.</span>";}
