@@ -56,16 +56,18 @@ html{background:#020719}body{background:#020719;color:var(--ivory);font-weight:3
 .status{color:var(--gold2)}.success .check{background:var(--gg);color:#020719}.success p{color:#9AA3BF}.success button{background:var(--gg);color:#020719;border-radius:2px}
 .product.seen{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}.product.seen.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.logo,.hero p,.go2{opacity:1;transform:none}.product.seen{opacity:1;transform:none}.product-art img{transform:none}}
+.profile-card{background:var(--panel);border:1px solid var(--gl);padding:16px;margin:12px 0}.profile-name{font:500 18px var(--serif);color:var(--gold2)}.profile-meta{font-size:12px;color:#9AA3BF;line-height:1.7;margin-top:8px}.profile-actions{display:flex;gap:8px;flex-wrap:wrap}.profile-action{border:1px solid var(--gold);background:none;color:var(--gold2);padding:11px 13px;font-size:11px;letter-spacing:.06em}.order-card{border:1px solid var(--gl);padding:13px;margin:10px 0;background:var(--panel)}.order-top{display:flex;justify-content:space-between;gap:8px;font-size:11px}.order-state{color:var(--gold2);font-weight:600}.order-lines{font-size:11px;color:#9AA3BF;line-height:1.6;margin-top:8px}.profile-empty{color:#9AA3BF;font-size:12px;padding:16px 0;line-height:1.6}.profile-section-title{font:500 14px var(--serif);letter-spacing:.08em;color:var(--gold2);margin:20px 0 8px}
 </style>
 </head>
 <body>
-<header class="topbar"><div class="brand">KIYIM</div><div class="top-actions"><button class="iconbtn" id="scrollCart" aria-label="Savat">▣</button></div></header>
+<header class="topbar"><div class="brand">KIYIM</div><div class="top-actions"><button class="iconbtn" id="openProfile" aria-label="Profil">♙</button><button class="iconbtn" id="scrollCart" aria-label="Savat">▣</button></div></header>
 <section class="hero"><img class="logo" src="logo.jpg" alt="Kiyim" width="900" height="900" onerror="this.outerHTML='<div class=wm>KIYIM</div>'"><p>Zamonaviy kiyimlar</p><a class="go2" href="#collection">Kolleksiyani ko‘rish</a></section>
 <section class="section" id="collection"><div class="section-head"><div><h2>Kolleksiya</h2><p class="sub">O‘zingizga yoqqan mahsulotni tanlang</p></div></div><div class="search"><input id="search" type="search" placeholder="Mahsulot qidirish..." autocomplete="off"></div><div class="chips" id="chips"><button class="chip active" data-cat="all">Barchasi</button><button class="chip" data-cat="top">Ustki kiyim</button><button class="chip" data-cat="bottom">Shimlar</button><button class="chip" data-cat="dress">Ko‘ylaklar</button></div></section>
 <main class="grid" id="products"><div class="empty">Mahsulotlar yuklanmoqda…</div></main>
 <div class="info-band"><div class="info-mark">✦</div><div><b>Buyurtma va to‘lov bir joyda</b><p>Mahsulotni savatga qo‘shing, karta orqali to‘lov qiling va chekni Mini App ichida yuboring.</p></div></div>
 <div class="bottom-cart"><button class="cart-button" id="openCart"><span class="cart-left"><span class="count" id="cartCount">0</span><span>Savatni ko‘rish</span></span><span class="cart-total" id="cartTotal">0 so‘m</span></button></div>
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="sheet"><div class="sheet-head"><h2 id="sheetTitle">Savat va buyurtma</h2><button class="close" id="closeSheet" aria-label="Yopish">×</button></div><div id="cartContents"></div><div id="checkout" hidden><div class="total-line"><span>Jami to‘lov</span><span id="checkoutTotal">0 so‘m</span></div><label class="field">Ism familiya<input id="customerName" required maxlength="80" autocomplete="name" placeholder="Ismingiz"></label><label class="field">Telefon raqam<input id="customerPhone" required maxlength="30" type="tel" inputmode="tel" autocomplete="tel" placeholder="+998 90 123 45 67"></label><label class="field">Yetkazish manzili<textarea id="customerAddress" required maxlength="250" rows="2" placeholder="Shahar, ko‘cha, uy"></textarea></label><div class="pay-card"><div class="pay-label">To‘lov uchun karta</div><div class="card-number" id="cardNumber">Karta sozlanmagan</div><div class="pay-label" id="cardOwner"></div><button class="copy" id="copyCard" type="button">Karta raqamini nusxalash</button></div><div class="receipt"><label for="receiptFile">To‘lov chekini yuklang (majburiy)</label><input id="receiptFile" type="file" accept="image/jpeg,image/png,image/webp"><img id="receiptPreview" class="receipt-preview" alt="Yuklangan chek" hidden><p class="hint">JPG, PNG yoki WebP. Maksimal hajm 8 MB. Chek rasmi to‘lov amalga oshganini avtomatik isbotlamaydi — admin pul tushganini tekshiradi.</p></div><button class="submit" id="sendOrder" type="button">Buyurtmani yuborish</button><p class="status" id="status" role="status"></p><p class="notice">Buyurtma yuborilganda ma’lumotlar va chek do‘kon administratoriga Telegram bot orqali boradi. Bu sahifa hech qachon shaxsiy Telegram chatni ochmaydi.</p></div></div></div>
+<div class="overlay" id="profileOverlay" role="dialog" aria-modal="true" aria-labelledby="profileTitle"><div class="sheet"><div class="sheet-head"><h2 id="profileTitle">Mening profilim</h2><button class="close" id="closeProfile" aria-label="Yopish">×</button></div><div id="profileBody"><div class="profile-empty">Profil yuklanmoqda…</div></div></div></div>
 <script src="config.js"></script>
 <script>
 (function(){
@@ -82,6 +84,33 @@ const user=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
 if(user){$("customerName").value=[user.first_name,user.last_name].filter(Boolean).join(" ");}
 $("cardNumber").textContent=C.cardNumber||"Karta raqami sozlanmagan";
 $("cardOwner").textContent=C.cardOwner||"";
+const statusNames={pending:"To‘lov tekshirilmoqda",packing:"Buyurtmangiz yig‘ilmoqda",shipping:"Dostavka qilinmoqda",delivered:"Buyurtma yetib keldi",rejected:"Buyurtma rad etildi",approved:"To‘lov tasdiqlandi"};
+let profileCache=null;
+function profileEndpoint(){return String(C.orderUrl||"").replace(/\\/$/,"")+"/me";}
+function renderProfile(data){
+  const p=data.profile||{},orders=Array.isArray(data.orders)?data.orders:[];
+  const body=$("profileBody");
+  body.innerHTML='<div class="profile-card"><div class="profile-name">'+esc(p.name||"Kiyim mijozi")+'</div><div class="profile-meta">Telefon: '+esc(p.phone||"Hali kiritilmagan")+'<br>Telegram: '+(p.username?"@"+esc(p.username):"Ulangan")+'<br>'+((p.phoneVerified)?"Telefon tasdiqlangan ✓":"Telefon tasdiqlanmagan")+'</div><div class="profile-actions" style="margin-top:13px"><button class="profile-action" id="sharePhone">TELEFONNI TELEGRAM ORQALI TASDIQLASH</button></div></div><div class="profile-section-title">BUYURTMALAR TARIXI</div>'+(orders.length?orders.map(o=>'<div class="order-card"><div class="order-top"><b>'+esc(o.id)+'</b><span class="order-state">'+esc(statusNames[o.status]||o.status||"Holat noma’lum")+'</span></div><div class="order-lines">'+new Date(o.createdAt).toLocaleDateString("uz-UZ")+' · '+money(o.total)+'<br>'+((o.items||[]).map(x=>esc(x.name)+" × "+x.qty+" ("+esc(x.size||"—")+")").join("<br>"))+'</div></div>').join(""):'<div class="profile-empty">Hozircha buyurtmalaringiz yo‘q. Birinchi xaridingiz shu yerda ko‘rinadi.</div>')+'<p class="hint">Buyurtma holati administrator yangilagan zahoti Telegram orqali ham xabar beriladi. Profil va buyurtmalar Telegram akkauntingizga bog‘langan.</p>';
+  $("sharePhone").onclick=()=>{
+    if(!tg||typeof tg.requestContact!=="function"){alert("Telefonni tasdiqlash uchun Telegram ilovasida oching.");return;}
+    $("sharePhone").disabled=true;
+    tg.requestContact(shared=>{ $("sharePhone").disabled=false; $("sharePhone").textContent=shared?"TELEGRAMGA YUBORILDI — BOTDAN TASDIQ XABARINI KUTING":"TELEFONNI TELEGRAM ORQALI TASDIQLASH";});
+  };
+}
+async function loadProfile(){
+  const body=$("profileBody");
+  if(!tg||!tg.initData){body.innerHTML='<div class="profile-empty">Profil faqat Telegram bot ichida ochilganda ishlaydi.</div>';return;}
+  body.innerHTML='<div class="profile-empty">Profil va buyurtmalar yuklanmoqda…</div>';
+  try{
+    const r=await fetch(profileEndpoint(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});
+    const data=await r.json();
+    if(!r.ok||!data.ok)throw new Error(data.error||"profile_load_failed");
+    profileCache=data;renderProfile(data);
+  }catch(e){body.innerHTML='<div class="profile-empty">Profilni yuklab bo‘lmadi. Internet yoki server sozlamasini tekshiring. ('+esc(e.message)+')</div>';}
+}
+$("openProfile").onclick=()=>{$("profileOverlay").classList.add("open");document.body.style.overflow="hidden";loadProfile();};
+$("closeProfile").onclick=()=>{$("profileOverlay").classList.remove("open");document.body.style.overflow="";};
+$("profileOverlay").addEventListener("click",e=>{if(e.target===$("profileOverlay")){$("profileOverlay").classList.remove("open");document.body.style.overflow="";}});
 function parseCSV(text){const rows=[];let row=[],field="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(quoted){if(c==='"'&&text[i+1]==='"'){field+='"';i++;}else if(c==='"')quoted=false;else field+=c;}else if(c==='"')quoted=true;else if(c===","){row.push(field);field="";}else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(field);rows.push(row);row=[];field="";}else field+=c;}if(field||row.length){row.push(field);rows.push(row);}return rows;}
 function productsFromCSV(text){const rows=parseCSV(text.replace(/^\uFEFF/,""));if(rows.length<2)return[];const heads=rows[0].map(v=>v.trim().toLowerCase());return rows.slice(1).map(r=>{const o={};heads.forEach((h,i)=>o[h]=(r[i]||"").trim());return o;}).filter(o=>o.name&&!/^(0|false|no|yo‘q)$/i.test(o.active||"")).map(o=>({name:o.name,price:Number(String(o.price).replace(/[^0-9.]/g,"")),shape:o.shape||"top",pattern:o.pattern||"ik",color:/^#[0-9a-f]{3,8}$/i.test(o.color)?o.color:"#142653",image:o.image||""})).filter(p=>p.name&&p.price>0);}
 function fallbackProducts(){return Array.isArray(C.products)?C.products.filter(p=>p.name&&Number(p.price)>0):[];}
