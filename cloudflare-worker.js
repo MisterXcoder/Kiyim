@@ -167,81 +167,71 @@ async function answerCallback(token, callbackId, text) {
 async function handleCallback(update, env) {
   const query = update.callback_query;
   if (!query) return;
-
   if (String(query.from?.id) !== String(env.OWNER_ID)) {
     await answerCallback(env.BOT_TOKEN, query.id, "Bu amal faqat administrator uchun.");
     return;
   }
-
-  const match = /^(approve|reject):([A-Z0-9]{8,16})$/.exec(query.data || "");
-  if (!match) {
-    await answerCallback(env.BOT_TOKEN, query.id, "Noto‘g‘ri buyurtma.");
-    return;
-  }
-
+  const match = /^(packing|shipping|delivered|reject|approve):([A-Z0-9]{8,16})$/.exec(query.data || "");
+  if (!match) { await answerCallback(env.BOT_TOKEN, query.id, "Noto‘g‘ri buyurtma."); return; }
   const [, action, orderId] = match;
   const key = "order:" + orderId;
   const raw = await env.ORDERS.get(key);
-  if (!raw) {
-    await answerCallback(env.BOT_TOKEN, query.id, "Buyurtma topilmadi yoki muddati tugagan.");
-    return;
-  }
-
+  if (!raw) { await answerCallback(env.BOT_TOKEN, query.id, "Buyurtma topilmadi yoki muddati tugagan."); return; }
   const order = JSON.parse(raw);
-  if (order.status !== "pending") {
-    await answerCallback(env.BOT_TOKEN, query.id, "Bu buyurtma allaqachon ko‘rib chiqilgan.");
-    return;
+  const next = action === "reject" ? "rejected" : action === "shipping" ? "shipping" : action === "delivered" ? "delivered" : "packing";
+  const allowed = { pending:["packing","rejected"], packing:["shipping"], shipping:["delivered"] };
+  if (!(allowed[order.status] || []).includes(next)) {
+    await answerCallback(env.BOT_TOKEN, query.id, "Bu bosqichdan keyingi amal mavjud emas."); return;
   }
-
-  const status = action === "approve" ? "approved" : "rejected";
-  order.status = status;
-  order.reviewedAt = new Date().toISOString();
+  order.status = next;
+  order.updatedAt = new Date().toISOString();
   await env.ORDERS.put(key, JSON.stringify(order), { expirationTtl: ORDER_TTL });
-
-  const statusLabel = status === "approved" ? "✅ TO‘LOV TASDIQLANDI" : "❌ BUYURTMA RAD ETILDI";
-  const oldCaption = query.message?.caption || ("KIYIM " + orderId);
-  const newCaption = (oldCaption + "\n\n" + statusLabel).slice(0, 1024);
-
+  const labels = {
+    packing:"📦 <b>Buyurtmangiz yig‘ilmoqda.</b> Mahsulotlaringiz tayyorlanmoqda.",
+    shipping:"🚚 <b>Buyurtmangiz dostavka qilinmoqda.</b> Tez orada yetib boradi.",
+    delivered:"🎉 <b>Buyurtmangiz yetib keldi!</b> Xaridingiz uchun rahmat.",
+    rejected:"❌ <b>Buyurtmangiz rad etildi.</b> To‘lov yoki chek bo‘yicha aniqlik kerak. Do‘kon bilan bog‘laning."
+  };
+  const keyboard = next === "packing" ? [[{text:"🚚 Dostavkaga chiqarish",callback_data:"shipping:"+orderId}]] :
+    next === "shipping" ? [[{text:"✅ Yetkazildi",callback_data:"delivered:"+orderId}]] : [];
   if (query.message?.photo) {
-    try {
-      await telegram(env.BOT_TOKEN, "editMessageCaption", {
-        chat_id: query.message.chat.id,
-        message_id: query.message.message_id,
-        caption: newCaption,
-        parse_mode: "HTML",
-        reply_markup: { inline_keyboard: [] }
-      }, true);
-    } catch (_) {}
+    try { await telegram(env.BOT_TOKEN,"editMessageCaption",{
+      chat_id:query.message.chat.id,message_id:query.message.message_id,
+      caption:((query.message.caption||("KIYIM "+orderId))+"\n\n"+labels[next].replace(/<[^>]+>/g,"")).slice(0,1024),
+      parse_mode:"HTML",reply_markup:{inline_keyboard:keyboard}
+    },true); } catch (_) {}
   }
-
-  let customerNotified = true;
-  const customerText = status === "approved"
-    ? "🎉 <b>KIYIM — Buyurtmangiz tasdiqlandi!</b>\n\n" +
-      "Buyurtma raqami: <b>" + esc(orderId) + "</b>\n" +
-      "To‘lovingiz admin tomonidan tasdiqlandi. Buyurtmangiz tayyorlanish jarayoniga o‘tkaziladi."
-    : "ℹ️ <b>KIYIM — Buyurtmangiz rad etildi.</b>\n\n" +
-      "Buyurtma raqami: <b>" + esc(orderId) + "</b>\n" +
-      "To‘lov tasdiqlanmadi yoki chek bo‘yicha aniqlik kerak. Iltimos, do‘kon bilan bog‘laning.";
-
+  let notified=true;
   try {
-    const form = new FormData();
-    form.append("chat_id", String(order.customer.telegramId));
-    form.append("text", customerText);
-    form.append("parse_mode", "HTML");
-    await telegram(env.BOT_TOKEN, "sendMessage", form);
-    order.customerNotified = true;
-  } catch (_) {
-    customerNotified = false;
-    order.customerNotified = false;
-  }
+    const form=new FormData();
+    form.append("chat_id",String(order.customer.telegramId));
+    form.append("text","🧵 <b>KIYIM — Buyurtma "+esc(orderId)+"</b>\n\n"+labels[next]+"\n\nHolat: <b>"+({packing:"Yig‘ilmoqda",shipping:"Dostavkada",delivered:"Yetkazildi",rejected:"Rad etildi"}[next])+"</b>");
+    form.append("parse_mode","HTML");
+    await telegram(env.BOT_TOKEN,"sendMessage",form);
+    order.customerNotified=true;
+  } catch (_) { notified=false; order.customerNotified=false; }
+  await env.ORDERS.put(key,JSON.stringify(order),{expirationTtl:ORDER_TTL});
+  await answerCallback(env.BOT_TOKEN,query.id,notified?"Holat saqlandi, mijozga xabar yuborildi.":"Holat saqlandi, lekin mijozga xabar yuborilmadi.");
+}
 
-  await env.ORDERS.put(key, JSON.stringify(order), { expirationTtl: ORDER_TTL });
-  await answerCallback(
-    env.BOT_TOKEN,
-    query.id,
-    customerNotified ? "Buyurtma holati yangilandi. Mijozga xabar yuborildi." :
-      "Holat yangilandi, ammo mijozga xabar bormadi. Botda /start bosganini tekshiring."
-  );
+async function handleContact(update, env) {
+  const message=update.message, contact=message?.contact, sender=message?.from;
+  if (!contact || !sender?.id || !env.ORDERS) return;
+  if (contact.user_id && String(contact.user_id)!==String(sender.id)) return;
+  const key="customer:"+sender.id;
+  let profile={};
+  try { profile=JSON.parse(await env.ORDERS.get(key)||"{}"); } catch (_) {}
+  profile.telegramId=sender.id;
+  profile.username=clean(sender.username,64);
+  profile.name=clean([sender.first_name,sender.last_name].filter(Boolean).join(" ")||profile.name,80);
+  profile.phone=clean(contact.phone_number,30);
+  profile.phoneVerified=true;
+  profile.updatedAt=new Date().toISOString();
+  await env.ORDERS.put(key,JSON.stringify(profile),{expirationTtl:ORDER_TTL});
+  const form=new FormData();
+  form.append("chat_id",String(sender.id));
+  form.append("text","✅ Telefon raqamingiz Kiyim profilingizga saqlandi.");
+  try { await telegram(env.BOT_TOKEN,"sendMessage",form); } catch (_) {}
 }
 
 async function handleWebhook(request, env) {
@@ -257,12 +247,33 @@ async function handleWebhook(request, env) {
   catch { return new Response("Bad Request", { status:400 }); }
 
   try {
-    await handleCallback(update, env);
+    if (update.callback_query) await handleCallback(update, env);
+    if (update.message?.contact) await handleContact(update, env);
     return new Response("OK");
   } catch (_) {
     // Return 200 to Telegram to avoid endless retries of a malformed/failed update.
     return new Response("OK");
   }
+}
+
+async function getMe(request, env, cors) {
+  const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,"Content-Type":"application/json; charset=utf-8"}});
+  if(!env.BOT_TOKEN||!env.ORDERS) return json({ok:false,error:"worker_not_configured"},500);
+  try {
+    const body=await request.json();
+    const auth=await verifyTelegram(body.initData,env.BOT_TOKEN);
+    if(!auth.user?.id) return json({ok:false,error:"telegram_auth_failed",reason:auth.reason},401);
+    const id=String(auth.user.id);
+    let profile={};
+    try { profile=JSON.parse(await env.ORDERS.get("customer:"+id)||"{}"); } catch (_) {}
+    const ids=await env.ORDERS.get("customer-orders:"+id,{type:"json"})||[];
+    const orders=[];
+    for(const oid of ids.slice(0,50)){
+      try { const raw=await env.ORDERS.get("order:"+oid); if(raw) orders.push(JSON.parse(raw)); } catch (_) {}
+    }
+    orders.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
+    return json({ok:true,profile:{...profile,name:profile.name||[auth.user.first_name,auth.user.last_name].filter(Boolean).join(" "),username:auth.user.username||profile.username||"",telegramId:id},orders});
+  } catch (_) { return json({ok:false,error:"profile_load_failed"},500); }
 }
 
 async function createOrder(request, env, cors) {
@@ -343,6 +354,19 @@ async function createOrder(request, env, cors) {
     };
 
     await env.ORDERS.put("order:" + orderId, JSON.stringify(storedOrder), { expirationTtl: ORDER_TTL });
+    const customerKey="customer:"+String(user.id);
+    let savedProfile={};
+    try { savedProfile=JSON.parse(await env.ORDERS.get(customerKey)||"{}"); } catch (_) {}
+    savedProfile.telegramId=user.id;
+    savedProfile.username=clean(user.username,64);
+    savedProfile.name=customerName;
+    savedProfile.phone=phone;
+    savedProfile.address=address;
+    savedProfile.updatedAt=createdAt;
+    await env.ORDERS.put(customerKey,JSON.stringify(savedProfile),{expirationTtl:ORDER_TTL});
+    const orderIndexKey="customer-orders:"+String(user.id);
+    const oldIds=await env.ORDERS.get(orderIndexKey,{type:"json"})||[];
+    await env.ORDERS.put(orderIndexKey,JSON.stringify([orderId,...oldIds.filter(x=>x!==orderId)].slice(0,50)),{expirationTtl:ORDER_TTL});
 
     const lines = items.map((item, i) =>
       (i + 1) + ". " + item.name + " | " + (item.size || "O‘lcham ko‘rsatilmagan") +
@@ -363,7 +387,7 @@ async function createOrder(request, env, cors) {
 
     const keyboard = {
       inline_keyboard: [[
-        { text:"✅ To‘lov tasdiqlandi", callback_data:"approve:" + orderId },
+        { text:"📦 Tasdiqlash / yig‘ish", callback_data:"packing:" + orderId },
         { text:"❌ Rad etish", callback_data:"reject:" + orderId }
       ]]
     };
@@ -410,6 +434,14 @@ export default {
     if (url.pathname === "/telegram-webhook") {
       if (request.method !== "POST") return new Response("Method Not Allowed", { status:405 });
       return handleWebhook(request, env);
+    }
+
+    if (url.pathname === "/me" && request.method === "POST") {
+      const allowed=env.ALLOWED_ORIGIN||"";
+      const origin=request.headers.get("Origin")||"";
+      const cors={"Access-Control-Allow-Origin":allowed,"Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"content-type","Vary":"Origin"};
+      if(!allowed||origin!==allowed) return new Response(JSON.stringify({ok:false,error:"origin_not_allowed"}),{status:403,headers:{...cors,"Content-Type":"application/json"}});
+      return getMe(request,env,cors);
     }
 
     if (url.pathname === "/health" && request.method === "GET") {
