@@ -86,7 +86,7 @@ $("cardNumber").textContent=C.cardNumber||"Karta raqami sozlanmagan";
 $("cardOwner").textContent=C.cardOwner||"";
 const statusNames={pending:"To‘lov tekshirilmoqda",packing:"Buyurtmangiz yig‘ilmoqda",shipping:"Dostavka qilinmoqda",delivered:"Buyurtma yetib keldi",rejected:"Buyurtma rad etildi",approved:"To‘lov tasdiqlandi"};
 let profileCache=null;
-function profileEndpoint(){return String(C.orderUrl||"").replace(/\\/$/,"")+"/me";}
+function profileEndpoint(){return String(C.orderUrl||"").replace(/\/+$/,"")+"/me";}
 function renderProfile(data){
   const p=data.profile||{},orders=Array.isArray(data.orders)?data.orders:[];
   const body=$("profileBody");
