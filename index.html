@@ -19,7 +19,7 @@
 .logo-emblem{display:block;flex:none;width:clamp(74px,15vw,118px);height:auto;filter:drop-shadow(0 5px 18px #d4a85322);margin:0 0 10px;position:relative}
 .logo-word{display:block;flex:none;font:500 clamp(52px,14vw,104px)/1.12 "Cinzel",serif;letter-spacing:.18em;padding:0 0 0 .18em;margin:0;background:var(--gg);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 12px 35px #d4a85312;position:relative;white-space:nowrap}
 .logo-rule{display:block;flex:none;position:relative;font:400 9px/2 "Jost",sans-serif;letter-spacing:clamp(.22em,1.2vw,.42em);padding:0 0 0 clamp(.22em,1.2vw,.42em);color:#F1D58C;margin:18px 0 0;opacity:.9;white-space:nowrap}
-.footer-brand{flex-direction:column;gap:3px}
+.footer-brand{flex-direction:column;gap:3px;text-decoration:none}
 .footer-monogram{width:31px;height:31px;border:1px solid #D4A853;border-radius:50%;display:grid;place-items:center;color:#F1D58C;font:500 17px "Cinzel",serif}
 .footer-wordmark{font:400 17px "Cinzel",serif;letter-spacing:.22em;padding-left:.22em;color:#F1D58C}
 </style>
@@ -182,112 +182,5 @@ if("IntersectionObserver" in window){
 })();
 </script>
 
-<style id="kiyim-editor-style">
-.footer-monogram{width:31px;height:31px;box-sizing:border-box;display:grid;place-items:center;overflow:hidden;line-height:1;font-size:14px;padding:0}
-#kiyimEditorButton{border:1px solid #D4A853;background:#D4A853;color:#020719;border-radius:2px;padding:0 11px;height:42px;font:600 10px "Jost",sans-serif;letter-spacing:.08em}
-#kiyimEditorPanel{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.78);display:none;align-items:flex-end;justify-content:center;padding:12px}
-#kiyimEditorPanel.open{display:flex}
-#kiyimEditorPanel .editor-card{width:min(100%,620px);max-height:92dvh;overflow:auto;background:#071030;color:#F4EFE3;border:1px solid #D4A853;padding:18px;border-radius:8px;font:400 13px "Jost",sans-serif}
-#kiyimEditorPanel h2{font:500 19px "Cinzel",serif;color:#F1D58C;margin:0 0 5px}
-#kiyimEditorPanel .editor-note{color:#9AA3BF;font-size:11px;margin:0 0 16px;line-height:1.5}
-#kiyimEditorPanel .editor-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#kiyimEditorPanel label{display:block;color:#F1D58C;font-size:11px}
-#kiyimEditorPanel label span{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
-#kiyimEditorPanel input[type=range]{width:100%;accent-color:#D4A853}
-#kiyimEditorPanel input[type=color]{width:100%;height:36px;background:none;border:1px solid #ffffff35}
-#kiyimEditorPanel input[type=text]{width:100%;padding:9px;background:#0C1538;border:1px solid #ffffff35;color:#fff;border-radius:2px}
-#kiyimEditorPanel .editor-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
-#kiyimEditorPanel button{padding:11px 14px;border:1px solid #D4A853;background:transparent;color:#F1D58C;font:600 11px "Jost",sans-serif}
-#kiyimEditorPanel button.primary{background:#D4A853;color:#020719}
-#kiyimEditorPanel #editorStatus{min-height:16px;color:#F1D58C;font-size:11px;margin-top:10px}
-@media(max-width:420px){#kiyimEditorPanel .editor-grid{grid-template-columns:1fr}}
-</style>
-<div id="kiyimEditorPanel" aria-hidden="true">
- <div class="editor-card" role="dialog" aria-modal="true" aria-labelledby="editorTitle">
-  <h2 id="editorTitle">KIYIM — Design Editor</h2>
-  <p class="editor-note">Bu yerdagi o‘zgarishlar saqlangach, saytga kirgan barcha odamlarga ko‘rinadi. Avval preview qilib ko‘r.</p>
-  <div class="editor-grid" id="editorFields"></div>
-  <div style="margin-top:13px"><label>Hero ostidagi qo‘shimcha yozuv <input id="edTagline" type="text" maxlength="90" placeholder="Bo‘sh qoldirsang ko‘rinmaydi"></label></div>
-  <div class="editor-actions">
-   <button type="button" class="primary" id="editorSave">Barchaga saqlash</button>
-   <button type="button" id="editorReset">Standart holat</button>
-   <button type="button" id="editorClose">Yopish</button>
-  </div>
-  <div id="editorStatus" role="status"></div>
- </div>
-</div>
-<script>
-(function(){
- "use strict";
- var C=window.KIYIM||{}, tg=window.Telegram&&window.Telegram.WebApp;
- if(!C.orderUrl)return;
- var endpoint=new URL("design-config",C.orderUrl).toString();
- var defaults={logoWidth:118,logoWordSize:104,logoRuleSize:9,logoRuleGap:18,footerCircleSize:31,footerKSize:14,footerWordSize:17,footerGap:5,gold:"#D4A853",background:"#020719",tagline:""};
- var current=Object.assign({},defaults), style=document.createElement("style");
- document.head.appendChild(style);
- var tagline=document.createElement("p");tagline.className="editor-tagline";tagline.style.display="none";
- var hero=document.querySelector(".hero"), go=hero&&hero.querySelector(".go2");
- if(hero)hero.insertBefore(tagline,go||null);
- function apply(v){
-  current=Object.assign({},defaults,v||{});
-  var root=document.documentElement;
-  root.style.setProperty("--gold",current.gold);
-  root.style.setProperty("--gold2",current.gold);
-  document.body.style.background=current.background;
-  if(hero)hero.style.background=current.background;
-  var emblem=Math.max(70,Math.min(150,Number(current.logoWidth)||118));
-  style.textContent=
-   ".logo-emblem{width:clamp(74px,"+(emblem/118*15).toFixed(3)+"vw,"+emblem+"px)!important}"+
-   ".logo-word{font-size:clamp(52px,"+(Number(current.logoWordSize)/104*14).toFixed(3)+"vw,"+current.logoWordSize+"px)!important}"+
-   ".logo-rule{font-size:"+current.logoRuleSize+"px!important;margin-top:"+current.logoRuleGap+"px!important}"+
-   ".footer-monogram{width:"+current.footerCircleSize+"px!important;height:"+current.footerCircleSize+"px!important;font-size:"+current.footerKSize+"px!important;line-height:1!important;overflow:hidden!important;box-sizing:border-box!important}"+
-   ".footer-brand{gap:"+current.footerGap+"px!important}"+
-   ".footer-wordmark{font-size:"+current.footerWordSize+"px!important}"+
-   ".editor-tagline{display:"+(current.tagline?"block":"none")+"!important;color:"+current.gold+"!important;font:400 11px/1.6 Jost,sans-serif!important;letter-spacing:.18em!important;margin:18px 0 0!important;text-transform:uppercase}";
-  if(tagline)tagline.textContent=current.tagline||"";
- }
- function api(body){return fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok||!j.ok)throw new Error(j.error||"request_failed");return j})})}
- function loadPublic(){fetch(endpoint,{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok)apply(j.settings)}).catch(function(e){console.warn("KIYIM design settings:",e)})}
- var panel=document.getElementById("kiyimEditorPanel"),fields=document.getElementById("editorFields"),status=document.getElementById("editorStatus");
- var defs=[
-  ["logoWidth","Asosiy belgi kengligi",70,150,"px"],["logoWordSize","KIYIM yozuvi kattaligi",40,112,"px"],
-  ["logoRuleSize","CONTEMPORARY WEAR kattaligi",7,16,"px"],["logoRuleGap","Logotip ostidagi masofa",0,36,"px"],
-  ["footerCircleSize","Pastki doira o‘lchami",24,52,"px"],["footerKSize","Doira ichidagi K kattaligi",9,26,"px"],
-  ["footerWordSize","Pastki KIYIM yozuvi",11,30,"px"],["footerGap","Pastki logotip oralig‘i",0,20,"px"]
- ];
- function renderFields(){
-  fields.innerHTML=defs.map(function(d){return '<label><span><b>'+d[1]+'</b><output id="out_'+d[0]+'"></output></span><input type="range" id="field_'+d[0]+'" min="'+d[2]+'" max="'+d[3]+'" step="1"></label>'}).join("")+
-   '<label><span><b>Oltin rang</b></span><input type="color" id="field_gold"></label>'+
-   '<label><span><b>Fon rangi</b></span><input type="color" id="field_background"></label>';
-  defs.forEach(function(d){var el=document.getElementById("field_"+d[0]);el.addEventListener("input",function(){current[d[0]]=Number(el.value);document.getElementById("out_"+d[0]).textContent=el.value+" "+d[4];apply(current)})});
-  ["gold","background"].forEach(function(k){document.getElementById("field_"+k).addEventListener("input",function(e){current[k]=e.target.value;apply(current)})});
- }
- function fill(v){
-  current=Object.assign({},defaults,v||{});
-  defs.forEach(function(d){var el=document.getElementById("field_"+d[0]);el.value=current[d[0]];document.getElementById("out_"+d[0]).textContent=current[d[0]]+" "+d[4]});
-  ["gold","background"].forEach(function(k){document.getElementById("field_"+k).value=current[k]});
-  document.getElementById("edTagline").value=current.tagline||"";
-  apply(current);
- }
- renderFields();loadPublic();
- document.getElementById("edTagline").addEventListener("input",function(){current.tagline=this.value.slice(0,90);apply(current)});
- var actions=document.querySelector(".top-actions");
- if(tg&&tg.initData&&actions){
-  api({action:"check",initData:tg.initData}).then(function(j){
-   if(!j.isAdmin)return;
-   var b=document.createElement("button");b.type="button";b.id="kiyimEditorButton";b.textContent="EDIT";
-   actions.insertBefore(b,actions.firstChild);
-   b.addEventListener("click",function(){fill(current);panel.classList.add("open");panel.setAttribute("aria-hidden","false");if(tg.HapticFeedback)tg.HapticFeedback.impactOccurred("light")});
-  }).catch(function(){});
- }
- document.getElementById("editorClose").addEventListener("click",function(){panel.classList.remove("open");panel.setAttribute("aria-hidden","true");loadPublic()});
- document.getElementById("editorReset").addEventListener("click",function(){fill(defaults);status.textContent="Standart ko‘rinish preview qilindi. Saqlash uchun “Barchaga saqlash”ni bosing."});
- document.getElementById("editorSave").addEventListener("click",function(){
-  var b=this;b.disabled=true;status.textContent="Saqlanmoqda…";
-  current.tagline=document.getElementById("edTagline").value.slice(0,90);
-  api({action:"save",initData:tg&&tg.initData,settings:current}).then(function(j){fill(j.settings);status.textContent="Saqlandi! Endi barcha tashrif buyuruvchilar yangi dizaynni ko‘radi."}).catch(function(e){status.textContent="Saqlanmadi: "+e.message}).finally(function(){b.disabled=false});
- });
-})();
-</script>
 </body>
 </html>
