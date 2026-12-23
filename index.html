@@ -237,8 +237,8 @@ if("IntersectionObserver" in window){
   if(hero)hero.style.background=current.background;
   var emblem=Math.max(70,Math.min(150,Number(current.logoWidth)||118));
   style.textContent=
-   ".logo-emblem{width:"+emblem+"px!important}"+
-   ".logo-word{font-size:"+current.logoWordSize+"px!important}"+
+   ".logo-emblem{width:clamp(74px,"+(emblem/118*15).toFixed(3)+"vw,"+emblem+"px)!important}"+
+   ".logo-word{font-size:clamp(52px,"+(Number(current.logoWordSize)/104*14).toFixed(3)+"vw,"+current.logoWordSize+"px)!important}"+
    ".logo-rule{font-size:"+current.logoRuleSize+"px!important;margin-top:"+current.logoRuleGap+"px!important}"+
    ".footer-monogram{width:"+current.footerCircleSize+"px!important;height:"+current.footerCircleSize+"px!important;font-size:"+current.footerKSize+"px!important;line-height:1!important;overflow:hidden!important;box-sizing:border-box!important}"+
    ".footer-brand{gap:"+current.footerGap+"px!important}"+
