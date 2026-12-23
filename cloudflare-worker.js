@@ -427,6 +427,52 @@ async function createOrder(request, env, cors) {
   }
 }
 
+
+const DESIGN_DEFAULTS = {
+  logoWidth: 118, logoWordSize: 104, logoRuleSize: 9, logoRuleGap: 18,
+  footerCircleSize: 31, footerKSize: 14, footerWordSize: 17, footerGap: 5,
+  gold: "#D4A853", background: "#020719", tagline: ""
+};
+function cleanDesign(input) {
+  const out = {};
+  const ranges = {
+    logoWidth:[70,150], logoWordSize:[40,112], logoRuleSize:[7,16], logoRuleGap:[0,36],
+    footerCircleSize:[24,52], footerKSize:[9,26], footerWordSize:[11,30], footerGap:[0,20]
+  };
+  for (const [key,[min,max]] of Object.entries(ranges)) {
+    const n = Number(input?.[key]);
+    out[key] = Number.isFinite(n) ? Math.round(Math.min(max,Math.max(min,n))) : DESIGN_DEFAULTS[key];
+  }
+  for (const key of ["gold","background"]) {
+    const value = String(input?.[key] || "");
+    out[key] = /^#[0-9a-f]{6}$/i.test(value) ? value : DESIGN_DEFAULTS[key];
+  }
+  out.tagline = clean(input?.tagline, 90);
+  return out;
+}
+async function designConfig(request, env, cors) {
+  const json = (data,status=200) => new Response(JSON.stringify(data), {
+    status, headers:{...cors,"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}
+  });
+  if (!env.ORDERS || !env.BOT_TOKEN || !env.OWNER_ID) return json({ok:false,error:"worker_not_configured"},500);
+  if (request.method === "GET") {
+    let settings = DESIGN_DEFAULTS;
+    try { settings = cleanDesign(await env.ORDERS.get("site:design",{type:"json"}) || DESIGN_DEFAULTS); } catch (_) {}
+    return json({ok:true,settings});
+  }
+  if (request.method !== "POST") return json({ok:false,error:"method_not_allowed"},405);
+  let body;
+  try { body = await request.json(); } catch (_) { return json({ok:false,error:"invalid_json"},400); }
+  const auth = await verifyTelegram(body.initData,env.BOT_TOKEN);
+  if (!auth.user?.id) return json({ok:false,error:"telegram_auth_failed"},401);
+  if (String(auth.user.id) !== String(env.OWNER_ID)) return json({ok:false,error:"admin_only"},403);
+  if (body.action === "check") return json({ok:true,isAdmin:true});
+  if (body.action !== "save") return json({ok:false,error:"invalid_action"},400);
+  const settings = cleanDesign(body.settings);
+  await env.ORDERS.put("site:design",JSON.stringify(settings));
+  return json({ok:true,settings});
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -434,6 +480,15 @@ export default {
     if (url.pathname === "/telegram-webhook") {
       if (request.method !== "POST") return new Response("Method Not Allowed", { status:405 });
       return handleWebhook(request, env);
+    }
+
+    if (url.pathname === "/design-config") {
+      const allowed=env.ALLOWED_ORIGIN||"";
+      const origin=request.headers.get("Origin")||"";
+      const cors={"Access-Control-Allow-Origin":allowed,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"content-type","Vary":"Origin"};
+      if(!allowed||origin!==allowed) return new Response(JSON.stringify({ok:false,error:"origin_not_allowed"}),{status:403,headers:{...cors,"Content-Type":"application/json"}});
+      if(request.method==="OPTIONS") return new Response(null,{status:204,headers:cors});
+      return designConfig(request,env,cors);
     }
 
     if (url.pathname === "/me" && request.method === "POST") {
