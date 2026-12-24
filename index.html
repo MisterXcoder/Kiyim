@@ -111,7 +111,7 @@ $("languageSwitch").addEventListener("click",e=>{const b=e.target.closest("[data
 function setupSocialLinks(){const ig="https://www.instagram.com/kiyimbybzs/",tgUrl="https://t.me/kiyim_support";$("instagramLink").href=ig;$("telegramLink").href=tgUrl;}
 setupSocialLinks();
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor("#142653");tg.setBackgroundColor("#f6f3ed");if(tg.disableVerticalSwipes)tg.disableVerticalSwipes();}catch(e){}}
-if(C.shopName){document.title=C.shopName+" — Milliy ruh, zamonaviy uslub";document.querySelector(".brand").innerHTML=esc(C.shopName.toUpperCase())+"<span>.</span>";}
+if(C.shopName){document.title=C.shopName+" — Milliy ruh, zamonaviy uslub";document.querySelector(".brand").textContent=esc(C.shopName.toUpperCase());}
 const user=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
 if(user){$("customerName").value=[user.first_name,user.last_name].filter(Boolean).join(" ");}
 $("cardNumber").textContent=C.cardNumber||"Karta raqami sozlanmagan";
